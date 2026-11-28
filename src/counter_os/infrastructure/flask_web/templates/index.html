@@ -6,7 +6,9 @@
 
     <div class="counter-buttons">
         <button type="button">Decrement</button>
-        <button type="button">Increment</button>
+        <form method="POST" action="{{ url_for('counter.increment') }}">
+            <button type="submit">Increment</button>
+        </form>
     </div>
 
     <form>

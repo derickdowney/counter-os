@@ -29,3 +29,34 @@ form {
     justify-content: center;
     gap: 10px;
 }
+
+.alert {
+    width: 100%;
+    max-width: 400px;
+    padding: 14px 18px;
+    margin-bottom: 20px;
+    border-left: 4px solid;
+    border-radius: 6px;
+    font-size: 0.95rem;
+    font-weight: 500;
+    line-height: 1.5;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
+}
+
+.alert-error {
+    color: #b42318;
+    background-color: #fff3f3;
+    border-color: #dc3545;
+}
+
+.alert-success {
+    color: #16703c;
+    background-color: #edfaf2;
+    border-color: #28a745;
+}
+
+.alert-info {
+    color: #175cd3;
+    background-color: #eff8ff;
+    border-color: #2e90fa;
+}
