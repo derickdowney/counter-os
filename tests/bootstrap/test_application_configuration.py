@@ -25,7 +25,8 @@ def clean_counter_env(monkeypatch) -> None:
         "FRONTEND_TYPE",
         "APP_ENV",
         "FLASK_HOST",
-        "FLASH_PORT",
+        "FLASK_PORT",
+        "FLASK_SECRET_KEY",
     ):
         monkeypatch.delenv(var, raising=False)
 
@@ -49,6 +50,7 @@ def test_ApplicationConfiguration_use_default_settings_when_no_env_file(
     assert settings.app_env == ApplicationEnvironmentType.DEVELOPMENT
     assert settings.flask_host == "127.0.0.1"
     assert settings.flask_port == 5001
+    assert settings.flask_secret_key == ""  # This is required
 
 
 def test_ApplicationConfiguration_ensure_from_environment_pulls_actual_env_var(
@@ -66,6 +68,7 @@ def test_ApplicationConfiguration_ensure_from_environment_pulls_actual_env_var(
     monkeypatch.setenv("APP_ENV", "some environment")
     monkeypatch.setenv("FLASK_HOST", "some host")
     monkeypatch.setenv("FLASK_PORT", "9999")
+    monkeypatch.setenv("FLASK_SECRET_KEY", "1234567890qwertyuiop")
 
     # Act
     settings: ApplicationConfiguration = ApplicationConfiguration.from_environment()
@@ -78,6 +81,7 @@ def test_ApplicationConfiguration_ensure_from_environment_pulls_actual_env_var(
     assert settings.app_env == "some environment"
     assert settings.flask_host == "some host"
     assert settings.flask_port == 9999
+    assert settings.flask_secret_key == "1234567890qwertyuiop"
 
 
 def test_ApplicationConfiguration_is_immutable():

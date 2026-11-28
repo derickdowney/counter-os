@@ -19,6 +19,7 @@ class ApplicationConfiguration:
     app_env: str
     flask_host: str
     flask_port: int
+    flask_secret_key: str
 
     @classmethod
     def from_environment(
@@ -57,4 +58,5 @@ class ApplicationConfiguration:
             app_env=os.getenv("APP_ENV", ApplicationEnvironmentType.DEVELOPMENT),
             flask_host=os.getenv("FLASK_HOST", "127.0.0.1"),
             flask_port=int(os.getenv("FLASK_PORT", "5001")),
+            flask_secret_key=os.getenv("FLASK_SECRET_KEY", ""),
         )

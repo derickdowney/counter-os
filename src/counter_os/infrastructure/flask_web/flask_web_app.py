@@ -17,7 +17,7 @@ class FlaskWebApp:
         self, app_config: ApplicationConfiguration, app_container: ApplicationContainer
     ):
         self.app_config = app_config
-        self.flask_app = create_flask_app(app_container)
+        self.flask_app = create_flask_app(app_config, app_container)
 
     def run(self) -> int:
         match self.app_config.app_env:

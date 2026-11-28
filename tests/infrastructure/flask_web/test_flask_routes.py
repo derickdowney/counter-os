@@ -34,7 +34,8 @@ def test_route_index_success(monkeypatch):
     mock_op_success = OperationSuccess(mock_counter_vm)
     mock_app_container: ApplicationContainer = Mock()
     mock_app_container.counter_controller.handle_get.return_value = mock_op_success
-    flask_app: Flask = create_flask_app(mock_app_container)
+    mock_app_config = Mock()
+    flask_app: Flask = create_flask_app(mock_app_config, mock_app_container)
     client: FlaskClient = flask_app.test_client()
     mock_render_template = Mock(return_value="fake html")
     monkeypatch.setattr(

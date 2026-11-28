@@ -1,12 +1,16 @@
 from flask import Flask
 
+from counter_os.bootstrap.application_configuration import ApplicationConfiguration
 from counter_os.bootstrap.application_container import ApplicationContainer
 
 
-def create_flask_app(app_container: ApplicationContainer) -> Flask:
+def create_flask_app(
+    app_config: ApplicationConfiguration, app_container: ApplicationContainer
+) -> Flask:
     flask_app = Flask(__name__, template_folder="templates")
 
     flask_app.config["APP_CONTAINER"] = app_container
+    flask_app.config["SECRET_KEY"] = app_config.flask_secret_key
 
     from . import flask_routes
 
