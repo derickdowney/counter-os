@@ -1,7 +1,11 @@
+from unittest.mock import Mock
+
 from flask import Flask
 from flask.testing import FlaskClient
 from werkzeug.test import TestResponse
 
+from counter_os.bootstrap.application_container import ApplicationContainer
+from counter_os.infrastructure.flask_web.flask_app_factory import create_flask_app
 from counter_os.infrastructure.flask_web.flask_routes import bp
 
 
@@ -23,8 +27,8 @@ def test_route_health_check():
 
 def test_route_index():
     # Arrange
-    flask_app = Flask(__name__)
-    flask_app.register_blueprint(bp)
+    mock_app_container: ApplicationContainer = Mock()
+    flask_app: Flask = create_flask_app(mock_app_container)
     client: FlaskClient = flask_app.test_client()
 
     # Act

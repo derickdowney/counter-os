@@ -1,4 +1,4 @@
-from flask import Blueprint
+from flask import Blueprint, render_template
 
 bp = Blueprint("counter", __name__)
 
@@ -10,4 +10,4 @@ def health_check():
 
 @bp.get("/")
 def display_home_page():
-    return "Hello world!"
+    return render_template("index.html", current_count=14)
