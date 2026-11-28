@@ -52,3 +52,6 @@ def test_route_index_success(monkeypatch):
     assert response.content_type == "text/html; charset=utf-8"
     assert response.get_data(as_text=True) == "fake html"
     mock_render_template.assert_called_once_with("index.html", current_count=37)
+
+
+# NEED TO IMPLEMENT TESTS FOR EVERYTHING BESIDES HOME PAGE! RAN OUT OF TIME!

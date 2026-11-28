@@ -43,3 +43,20 @@ def increment():
 
     flash("Something went wrong", "error")
     return redirect(url_for("display_home_page"))
+
+
+@bp.post("/decrement")
+def decrement():
+    app: ApplicationContainer = current_app.config["APP_CONTAINER"]
+    op_result: OperationResult = app.counter_controller.handle_decrement()
+
+    if isinstance(op_result, OperationSuccess):
+        return redirect(url_for("counter.display_home_page"))
+
+    if isinstance(op_result, OperationError):
+        error_vm: ErrorViewModel = op_result.error_vm
+        flash(error_vm.message, "error")
+        return redirect(url_for("counter.display_home_page"))
+
+    flash("Something went wrong", "error")
+    return redirect(url_for("display_home_page"))
