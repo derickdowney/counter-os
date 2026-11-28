@@ -32,6 +32,9 @@ def main():
             click_cli_app = ClickCliApp(app_container)
             return click_cli_app.run()
         if isinstance(app_container.counter_presenter, FlaskCounterPresenter):
+            if app_config.flask_secret_key == "":
+                print(".env file must set FLASK_SECRET_KEY", file=sys.stderr)
+                return 1
             flask_web_app = FlaskWebApp(app_config, app_container)
             return flask_web_app.run()
     except KeyboardInterrupt:
