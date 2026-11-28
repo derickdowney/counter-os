@@ -13,9 +13,9 @@
         </form>
     </div>
 
-    <form>
-        <label for="count">Set count:</label>
-        <input type="number" id="count" name="count">
+    <form method="POST" action="{{ url_for('counter.set') }}">
+        <label for="set-count">Set count:</label>
+        <input type="number" id="set-count" name="set-count">
         <button type="submit">Set</button>
     </form>
 

@@ -1,4 +1,12 @@
-from flask import Blueprint, current_app, flash, redirect, render_template, url_for
+from flask import (
+    Blueprint,
+    current_app,
+    flash,
+    redirect,
+    render_template,
+    request,
+    url_for,
+)
 
 from counter_os.bootstrap.application_container import ApplicationContainer
 from counter_os.interfaces.operation_result import (
@@ -49,6 +57,30 @@ def increment():
 def decrement():
     app: ApplicationContainer = current_app.config["APP_CONTAINER"]
     op_result: OperationResult = app.counter_controller.handle_decrement()
+
+    if isinstance(op_result, OperationSuccess):
+        return redirect(url_for("counter.display_home_page"))
+
+    if isinstance(op_result, OperationError):
+        error_vm: ErrorViewModel = op_result.error_vm
+        flash(error_vm.message, "error")
+        return redirect(url_for("counter.display_home_page"))
+
+    flash("Something went wrong", "error")
+    return redirect(url_for("display_home_page"))
+
+
+@bp.post("/set")
+def set():
+    app: ApplicationContainer = current_app.config["APP_CONTAINER"]
+
+    try:
+        count = int(float(request.form["set-count"]))
+    except ValueError:
+        flash("Please enter a whole number between 0 and 100", "error")
+        return redirect(url_for("counter.display_home_page"))
+
+    op_result: OperationResult = app.counter_controller.handle_set(count)
 
     if isinstance(op_result, OperationSuccess):
         return redirect(url_for("counter.display_home_page"))
