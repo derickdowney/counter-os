@@ -29,5 +29,22 @@ def dev():
     main()
 
 
+def tests():
+    subprocess.run(
+        [
+            "python",
+            "-m",
+            "pytest",
+            "--cov=counter_os",
+            "--cov-report=html",
+            "--cov-branch",
+            "--random-order",
+            "-n",
+            "auto",
+        ],
+        check=True,
+    )
+
+
 def start():
     subprocess.run(["docker", "compose", "up", "-d"], check=True)

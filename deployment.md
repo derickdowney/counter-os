@@ -31,6 +31,15 @@ Clone counter-os repo with:
 git clone https://github.com/derickdowney/counter-os
 ```
 
+## Python/Dev Setup
+To run pytest and generate latest code coverage report:
+```
+sudo apt install python3
+curl -LsSf https://astral.sh/uv/install.sh | sh
+uv sync --frozen
+uv run tests
+```
+
 ## Install Docker Engine
 Install Docker engine with:
 ```
