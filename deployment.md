@@ -1,6 +1,9 @@
 # Live URLs
-http://ec2-3-133-101-68.us-east-2.compute.amazonaws.com/
+Elastic IP:
+13.185.157.42
 
+SSH command:
+ssh -i "~/projects/counter-os/.ssh/counter-os-derick-mbp.pem" ubuntu@13.185.157.42
 
 
 
@@ -82,16 +85,14 @@ Ensure it's working:
 sudo systemctl status nginx
 ```
 
-Copy over nginx configuration file (on local Macbook):
+Create symbolic link from counter-os to sites-available:
 ```
-tar -czf - -C ~/projects/counter-os/nginx counter-os | \
-  ssh -i ~/projects/counter-os/.ssh/counter-os-derick-mbp.pem \
-    ubuntu@ec2-3-133-101-68.us-east-2.compute.amazonaws.com \
-    "sudo tar -xzf - -C /etc/nginx/sites-available/"
+sudo ln -s /home/ubuntu/counter-os/nginx/counter-os /etc/nginx/sites-available/
 ```
 
 Create symbolic link from sites-available to sites-enabled (on EC2 instance):
 ```
+sudo ln -s /home/ubuntu/counter-os/nginx/counter-os /etc/nginx/sites-enabled/
 sudo ln -s /etc/nginx/sites-available/counter-os /etc/nginx/sites-enabled/
 ```
 
