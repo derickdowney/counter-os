@@ -11,6 +11,7 @@ def create_flask_app(
 
     flask_app.config["APP_CONTAINER"] = app_container
     flask_app.config["SECRET_KEY"] = app_config.flask_secret_key
+    flask_app.config["COUNTER_REPOSITORY_TYPE"] = app_config.counter_repository_type
 
     from . import flask_routes
 
