@@ -73,6 +73,16 @@ Verify it works with:
 sudo docker run hello-world
 ```
 
+Add ubuntu user to "docker" group:
+```
+sudo usermod -aG docker ubuntu
+```
+
+Exit then reconnect to SSH session in order for "group" to be applied:
+```
+exit
+```
+
 ## Set up Nginx
 Install nginx:
 ```
