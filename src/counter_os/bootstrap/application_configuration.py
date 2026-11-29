@@ -17,7 +17,6 @@ class ApplicationConfiguration:
     counter_repository_location_postgres_local: str
     frontend_type: str
     app_env: str
-    flask_host: str
     flask_port: int
     flask_secret_key: str
 
@@ -28,8 +27,12 @@ class ApplicationConfiguration:
         frontend_override: str | None = None,
         counter_repository_type_override: str | None = None,
     ) -> ApplicationConfiguration:
-        # Automatically load your .env file
-        load_dotenv()
+
+        # Only load .env file if in development mode
+        app_env = os.getenv("APP_ENV", ApplicationEnvironmentType.DEVELOPMENT)
+
+        if app_env != ApplicationEnvironmentType.PRODUCTION:
+            load_dotenv()
 
         counter_repository_type: str
         if counter_repository_type_override is not None:
@@ -55,8 +58,7 @@ class ApplicationConfiguration:
                 "user:password@localhost:5432/counter_os",
             ),
             frontend_type=frontend,
-            app_env=os.getenv("APP_ENV", ApplicationEnvironmentType.DEVELOPMENT),
-            flask_host=os.getenv("FLASK_HOST", "127.0.0.1"),
+            app_env=app_env,
             flask_port=int(os.getenv("FLASK_PORT", "5001")),
             flask_secret_key=os.getenv("FLASK_SECRET_KEY", ""),
         )

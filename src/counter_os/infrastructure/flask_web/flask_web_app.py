@@ -23,7 +23,7 @@ class FlaskWebApp:
         match self.app_config.app_env:
             case ApplicationEnvironmentType.DEVELOPMENT:
                 self.flask_app.run(
-                    host=self.app_config.flask_host,
+                    host="127.0.0.1",
                     port=self.app_config.flask_port,
                     debug=True,
                 )
@@ -41,7 +41,7 @@ class FlaskWebApp:
                     file=sys.stderr,
                 )
                 self.flask_app.run(
-                    host=self.app_config.flask_host,
+                    host="127.0.0.1",
                     port=self.app_config.flask_port,
                     debug=True,
                 )
@@ -50,8 +50,8 @@ class FlaskWebApp:
 
 def gunicorn_run(app_config: ApplicationConfiguration, flask_app: Flask):
     options: dict[str, object] = {
-        "bind": f"{app_config.flask_host}:{app_config.flask_port}",
-        "workers": 2,
+        "bind": f"0.0.0.0:{app_config.flask_port}",
+        "workers": 1,
     }
     StandaloneGunicornApplication(flask_app, options).run()
 

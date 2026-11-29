@@ -1,0 +1,29 @@
+import subprocess
+
+from counter_os.bootstrap.entrypoints import main
+
+
+def build():
+    subprocess.run(["docker", "compose", "build", "counter-os"], check=True)
+
+
+def start():
+    subprocess.run(["docker", "compose", "up", "-d"], check=True)
+
+
+def clean():
+    subprocess.run(
+        ["docker", "compose", "down", "--rmi", "all", "--volumes", "--remove-orphans"],
+        check=True,
+    )
+
+
+def dev():
+    subprocess.run(["docker", "compose", "up", "counter-os-postgres", "-d"], check=True)
+    main()
+
+
+def cleanstart():
+    subprocess.run(["uv", "run", "clean"], check=True)
+    subprocess.run(["uv", "run", "build"], check=True)
+    subprocess.run(["uv", "run", "start"], check=True)

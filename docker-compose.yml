@@ -1,13 +1,97 @@
 services:
-  postgres:
-    image: postgres:latest
+  counter-os:
+    image: counter-os:latest
+    build:
+      context: .
+      dockerfile: Dockerfile
+    profiles:
+      - build
+
+  counter-os-cli-memory:
+    image: counter-os:latest
+    container_name: counter-os-cli-memory
+    env_file:
+      - .env_docker/frontend_cli.env
+      - .env_docker/repo_memory.env
+      - .env_docker/app_env_production.env
+    ports:
+      - "3001:5001"
+    restart: unless-stopped
+
+  counter-os-cli-sqlite:
+    image: counter-os:latest
+    container_name: counter-os-cli-sqlite
+    env_file:
+      - .env_docker/frontend_cli.env
+      - .env_docker/repo_sqlite.env
+      - .env_docker/app_env_production.env
+    ports:
+      - "3002:5001"
+    restart: unless-stopped
+
+  counter-os-cli-postgres:
+    image: counter-os:latest
+    container_name: counter-os-cli-postgres
+    env_file:
+      - .env_docker/frontend_cli.env
+      - .env_docker/repo_postgres.env
+      - .env_docker/app_env_production.env
+    ports:
+      - "3003:5001"
+    depends_on:
+      counter-os-postgres:
+        condition: service_healthy
+    restart: unless-stopped
+
+  counter-os-flask-memory:
+    image: counter-os:latest
+    container_name: counter-os-flask-memory
+    env_file:
+      - .env_docker/frontend_flask.env
+      - .env_docker/repo_memory.env
+      - .env_docker/app_env_production.env
+    ports:
+      - "3004:5001"
+    restart: unless-stopped
+
+  counter-os-flask-sqlite:
+    image: counter-os:latest
+    container_name: counter-os-flask-sqlite
+    env_file:
+      - .env_docker/frontend_flask.env
+      - .env_docker/repo_sqlite.env
+      - .env_docker/app_env_production.env
+    ports:
+      - "3005:5001"
+    restart: unless-stopped
+
+  counter-os-flask-postgres:
+    image: counter-os:latest
+    container_name: counter-os-flask-postgres
+    env_file:
+      - .env_docker/frontend_flask.env
+      - .env_docker/repo_postgres.env
+      - .env_docker/app_env_production.env
+    ports:
+      - "3006:5001"
+    depends_on:
+      counter-os-postgres:
+        condition: service_healthy
+    restart: unless-stopped
+
+  counter-os-postgres:
+    image: postgres:19.0-trixie
     container_name: counter-os-postgres
-    environment:
-      POSTGRES_USER: user
-      POSTGRES_PASSWORD: password
-      POSTGRES_DB: counter_os
+    env_file:
+      - .env_docker/repo_postgres.env
     ports:
       - "5432:5432"
     volumes:
       - ./.postgres_data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U user -d counter_os"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
     restart: unless-stopped

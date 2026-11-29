@@ -46,7 +46,6 @@ def test_FlaskWebApp_run_when_app_env_invalid(monkeypatch, capsys):
     # Arrange
     mock_app_config = Mock()
     mock_app_config.app_env = "test"
-    mock_app_config.flask_host = "10.20.30.40"
     mock_app_config.flask_port = 43210
     mock_app_container = Mock()
     mock_flask_app = Mock()
@@ -66,9 +65,7 @@ def test_FlaskWebApp_run_when_app_env_invalid(monkeypatch, capsys):
         output.err
         == '"test" is not a valid APP_ENV\nStarting app with "development" application environment type\n'
     )
-    mock_flask_app.run.assert_called_once_with(
-        debug=True, host="10.20.30.40", port=43210
-    )
+    mock_flask_app.run.assert_called_once_with(debug=True, host="127.0.0.1", port=43210)
     assert exitcode == 0
 
 
@@ -76,7 +73,6 @@ def test_FlaskWebApp_run_when_app_env_development(monkeypatch):
     # Arrange
     mock_app_config = Mock()
     mock_app_config.app_env = ApplicationEnvironmentType.DEVELOPMENT
-    mock_app_config.flask_host = "1.2.3.4"
     mock_app_config.flask_port = 4321
     mock_app_container = Mock()
     mock_flask_app = Mock()
@@ -90,7 +86,7 @@ def test_FlaskWebApp_run_when_app_env_development(monkeypatch):
     exitcode: int = flask_web_app.run()
 
     # Assert
-    mock_flask_app.run.assert_called_once_with(debug=True, host="1.2.3.4", port=4321)
+    mock_flask_app.run.assert_called_once_with(debug=True, host="127.0.0.1", port=4321)
     assert exitcode == 0
 
 
@@ -117,7 +113,6 @@ def test_FlaskWebApp_run_when_app_env_production(monkeypatch):
 def test_gunicorn_run(monkeypatch):
     # Arrange
     mock_app_config: ApplicationConfiguration = Mock()
-    mock_app_config.flask_host = "5.6.7.8"
     mock_app_config.flask_port = 111
     mock_flask_app: Flask = Mock()
     mock_gunicorn_app_instance: StandaloneGunicornApplication = Mock()
@@ -132,6 +127,6 @@ def test_gunicorn_run(monkeypatch):
 
     # Assert
     mock_standalone_gunicorn_app.assert_called_once_with(
-        mock_flask_app, {"bind": "5.6.7.8:111", "workers": 2}
+        mock_flask_app, {"bind": "0.0.0.0:111", "workers": 1}
     )
     mock_gunicorn_app_instance.run.assert_called_once_with()
