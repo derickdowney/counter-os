@@ -45,7 +45,9 @@ local function run_unit_and_integration_tests()
 
         vim.api.nvim_set_current_win(target_win)
         vim.api.nvim_input("i")
-        vim.api.nvim_input('clear && python -m pytest --random-order -n auto<CR>')
+        vim.api.nvim_input(
+            'clear && python -m pytest --cov=counter_os --cov-report=html --cov-branch --random-order -n auto<CR>'
+        )
 
         -- Return after the command has been submitted
         vim.schedule(function()
