@@ -32,6 +32,12 @@ git clone https://github.com/derickdowney/counter-os
 ```
 
 ## Python/Dev Setup
+UPDATE PYTEST TEST CONTAINERS AREN'T WORKING. COMMITING COVERAGE IN GIT FOR NOW.
+How to copy html coverage contents from counter-os code:
+```
+sudo cp -a /home/ubuntu/counter-os/htmlcov/. /var/www/coverage/
+```
+
 To run pytest and generate latest code coverage report:
 ```
 sudo apt install python3
