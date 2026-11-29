@@ -1,6 +1,7 @@
 .env
 .postgres_data/
 data.sqlite3
+.coverage
 
 # Python-generated files
 __pycache__/
