@@ -32,8 +32,16 @@ def display_home_page():
 
     if isinstance(op_result, OperationSuccess):
         counter_vm: CounterViewModel = op_result.success_vm
-        return render_template("index.html", current_count=counter_vm.current_count)
-    return "something"
+        return render_template(
+            "index.html",
+            current_count=counter_vm.current_count,
+            repo_type=current_app.config["COUNTER_REPOSITORY_TYPE"],
+        )
+    if isinstance(op_result, OperationError):
+        error_vm: ErrorViewModel = op_result.error_vm
+        return f"Error: {error_vm.message}\n Error Code: {error_vm.code}\n"
+
+    return "Error: display_home_page() operation result is neither success nor error."
 
 
 @bp.post("/increment")

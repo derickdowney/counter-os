@@ -35,6 +35,7 @@ def test_route_index_success(monkeypatch):
     mock_app_container: ApplicationContainer = Mock()
     mock_app_container.counter_controller.handle_get.return_value = mock_op_success
     mock_app_config = Mock()
+    mock_app_config.counter_repository_type = "some repo type"
     flask_app: Flask = create_flask_app(mock_app_config, mock_app_container)
     client: FlaskClient = flask_app.test_client()
     mock_render_template = Mock(return_value="fake html")
@@ -51,7 +52,9 @@ def test_route_index_success(monkeypatch):
     assert response.status_code == 200
     assert response.content_type == "text/html; charset=utf-8"
     assert response.get_data(as_text=True) == "fake html"
-    mock_render_template.assert_called_once_with("index.html", current_count=37)
+    mock_render_template.assert_called_once_with(
+        "index.html", current_count=37, repo_type="some repo type"
+    )
 
 
 # NEED TO IMPLEMENT TESTS FOR EVERYTHING BESIDES HOME PAGE! RAN OUT OF TIME!

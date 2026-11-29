@@ -4,6 +4,8 @@
 
     <h1>Current Count: {{ current_count }}</h1>
 
+    <h2>Repository Type: {{ repo_type }}</h2>
+
     <div class="counter-buttons">
         <form method="POST" action="{{ url_for('counter.decrement') }}">
             <button type="submit">Decrement</button>
