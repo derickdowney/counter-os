@@ -1,3 +1,4 @@
+import os
 import subprocess
 
 from counter_os.bootstrap.entrypoints import main
@@ -19,7 +20,10 @@ def clean():
 
 
 def dev():
-    subprocess.run(["docker", "compose", "up", "counter-os-postgres", "-d"], check=True)
+    if os.getenv("COUNTER_REPOSITORY_TYPE", "") == "postgres_local":
+        subprocess.run(
+            ["docker", "compose", "up", "counter-os-postgres", "-d"], check=True
+        )
     main()
 
 
