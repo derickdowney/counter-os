@@ -1,7 +1,7 @@
 *.env
 .postgres_data/
 data.sqlite3
-.coverage
+# .coverage
 .ssh/
 
 # Python-generated files
