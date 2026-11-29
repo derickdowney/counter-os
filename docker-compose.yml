@@ -7,42 +7,42 @@ services:
     profiles:
       - build
 
-  counter-os-cli-memory:
-    image: counter-os:latest
-    container_name: counter-os-cli-memory
-    env_file:
-      - .env_docker/frontend_cli.env
-      - .env_docker/repo_memory.env
-      - .env_docker/app_env_production.env
-    ports:
-      - "3001:5001"
-    restart: unless-stopped
-
-  counter-os-cli-sqlite:
-    image: counter-os:latest
-    container_name: counter-os-cli-sqlite
-    env_file:
-      - .env_docker/frontend_cli.env
-      - .env_docker/repo_sqlite.env
-      - .env_docker/app_env_production.env
-    ports:
-      - "3002:5001"
-    restart: unless-stopped
-
-  counter-os-cli-postgres:
-    image: counter-os:latest
-    container_name: counter-os-cli-postgres
-    env_file:
-      - .env_docker/frontend_cli.env
-      - .env_docker/repo_postgres.env
-      - .env_docker/app_env_production.env
-    ports:
-      - "3003:5001"
-    depends_on:
-      counter-os-postgres:
-        condition: service_healthy
-    restart: unless-stopped
-
+  # counter-os-cli-memory:
+  #   image: counter-os:latest
+  #   container_name: counter-os-cli-memory
+  #   env_file:
+  #     - .env_docker/frontend_cli.env
+  #     - .env_docker/repo_memory.env
+  #     - .env_docker/app_env_production.env
+  #   ports:
+  #     - "3001:5001"
+  #   restart: unless-stopped
+  #
+  # counter-os-cli-sqlite:
+  #   image: counter-os:latest
+  #   container_name: counter-os-cli-sqlite
+  #   env_file:
+  #     - .env_docker/frontend_cli.env
+  #     - .env_docker/repo_sqlite.env
+  #     - .env_docker/app_env_production.env
+  #   ports:
+  #     - "3002:5001"
+  #   restart: unless-stopped
+  #
+  # counter-os-cli-postgres:
+  #   image: counter-os:latest
+  #   container_name: counter-os-cli-postgres
+  #   env_file:
+  #     - .env_docker/frontend_cli.env
+  #     - .env_docker/repo_postgres.env
+  #     - .env_docker/app_env_production.env
+  #   ports:
+  #     - "3003:5001"
+  #   depends_on:
+  #     counter-os-postgres:
+  #       condition: service_healthy
+  #   restart: unless-stopped
+  #
   counter-os-flask-memory:
     image: counter-os:latest
     container_name: counter-os-flask-memory
