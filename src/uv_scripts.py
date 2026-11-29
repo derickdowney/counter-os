@@ -8,15 +8,17 @@ def build():
     subprocess.run(["docker", "compose", "build", "counter-os"], check=True)
 
 
-def start():
-    subprocess.run(["docker", "compose", "up", "-d"], check=True)
-
-
 def clean():
     subprocess.run(
         ["docker", "compose", "down", "--rmi", "all", "--volumes", "--remove-orphans"],
         check=True,
     )
+
+
+def cleanstart():
+    subprocess.run(["uv", "run", "clean"], check=True)
+    subprocess.run(["uv", "run", "build"], check=True)
+    subprocess.run(["uv", "run", "start"], check=True)
 
 
 def dev():
@@ -27,7 +29,5 @@ def dev():
     main()
 
 
-def cleanstart():
-    subprocess.run(["uv", "run", "clean"], check=True)
-    subprocess.run(["uv", "run", "build"], check=True)
-    subprocess.run(["uv", "run", "start"], check=True)
+def start():
+    subprocess.run(["docker", "compose", "up", "-d"], check=True)
