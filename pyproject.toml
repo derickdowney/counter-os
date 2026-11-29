@@ -26,7 +26,7 @@ dependencies = [
 counter-os = "counter_os.bootstrap.entrypoints:main"
 build = "uv_scripts:build"
 clean = "uv_scripts:clean"
-clean-start = "uv_scripts:cleanstart"
+cleanstart = "uv_scripts:cleanstart"
 dev = "uv_scripts:dev"
 start = "uv_scripts:start"
 
