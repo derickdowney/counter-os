@@ -63,6 +63,8 @@ services:
       - .env_docker/app_env_production.env
     ports:
       - "3005:5001"
+    volumes:
+      - ./data.sqlite3:/home/ubuntu/counter-os/data.sqlite3
     restart: unless-stopped
 
   counter-os-flask-postgres:
