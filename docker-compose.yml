@@ -64,7 +64,7 @@ services:
     ports:
       - "3005:5001"
     volumes:
-      - ./data.sqlite3:/home/ubuntu/counter-os/data.sqlite3
+      - ./data.sqlite3:/app/data.sqlite3
     restart: unless-stopped
 
   counter-os-flask-postgres:
