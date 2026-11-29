@@ -85,14 +85,15 @@ Ensure it's working:
 sudo systemctl status nginx
 ```
 
-Create symbolic link from counter-os to sites-available:
+Pull latest nginx config and copy to etc location:
 ```
-sudo ln -s /home/ubuntu/counter-os/nginx/counter-os /etc/nginx/sites-available/
+cd ~/counter-os
+git pull
+sudo cp nginx/counter-os /etc/nginx/sites-available/counter-os
 ```
 
 Create symbolic link from sites-available to sites-enabled (on EC2 instance):
 ```
-sudo ln -s /home/ubuntu/counter-os/nginx/counter-os /etc/nginx/sites-enabled/
 sudo ln -s /etc/nginx/sites-available/counter-os /etc/nginx/sites-enabled/
 ```
 
@@ -118,9 +119,29 @@ curl -I http://localhost/sqlite/
 curl -I http://localhost/postgres/
 ```
 
+## SSL Encryption Forcing
+Create backup of current nginx config:
+```
+sudo snap install --classic certbot
+```
 
+Make command available:
+```
+sudo ln -s /snap/bin/certbot /usr/local/bin/certbot
+```
 
+Ensure command available with:
+```
+certbot --version
+```
 
+Request one certificate for all three hosts:
+```
+sudo certbot --nginx \
+    -d memory.counteros.space \
+    -d sqlite.counteros.space \
+    -d postgres.counteros.space
+```
 
 # New Release Deployment Steps
 ## Transfer latest .env files
