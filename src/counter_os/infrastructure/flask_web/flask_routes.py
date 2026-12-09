@@ -30,7 +30,9 @@ def display_home_page():
     app: ApplicationContainer = current_app.config["APP_CONTAINER"]
     op_result: OperationResult = app.counter_controller.handle_get()
 
-    if isinstance(op_result, OperationSuccess):
+    if isinstance(op_result, OperationSuccess) and isinstance(
+        op_result.success_vm, CounterViewModel
+    ):
         counter_vm: CounterViewModel = op_result.success_vm
         return render_template(
             "index.html",

@@ -1,5 +1,6 @@
 from dataclasses import dataclass
 
+from counter_os.application.dtos.counter_response import CounterResponse
 from counter_os.application.dtos.counter_set_request import CounterSetRequest
 from counter_os.application.dtos.error_response import ErrorCode, ErrorResponse
 from counter_os.application.result import Error, Result, Success
@@ -32,7 +33,9 @@ class CounterController:
     def handle_increment(self) -> OperationResult:
         result: Result = self.increment_use_case.execute()
 
-        if isinstance(result, Success):
+        if isinstance(result, Success) and isinstance(
+            result.success_response, CounterResponse
+        ):
             success_vm: CounterViewModel = self.presenter.present_counter_response(
                 result.success_response
             )
@@ -49,7 +52,9 @@ class CounterController:
     def handle_decrement(self) -> OperationResult:
         result: Result = self.decrement_use_case.execute()
 
-        if isinstance(result, Success):
+        if isinstance(result, Success) and isinstance(
+            result.success_response, CounterResponse
+        ):
             success_vm: CounterViewModel = self.presenter.present_counter_response(
                 result.success_response
             )
@@ -66,7 +71,9 @@ class CounterController:
     def handle_get(self) -> OperationResult:
         result: Result = self.get_use_case.execute()
 
-        if isinstance(result, Success):
+        if isinstance(result, Success) and isinstance(
+            result.success_response, CounterResponse
+        ):
             success_vm: CounterViewModel = self.presenter.present_counter_response(
                 result.success_response
             )
@@ -85,7 +92,9 @@ class CounterController:
             request: CounterSetRequest = CounterSetRequest(count)
             result: Result = self.set_use_case.execute(request)
 
-            if isinstance(result, Success):
+            if isinstance(result, Success) and isinstance(
+                result.success_response, CounterResponse
+            ):
                 success_vm: CounterViewModel = self.presenter.present_counter_response(
                     result.success_response
                 )

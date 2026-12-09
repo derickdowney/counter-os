@@ -1,4 +1,5 @@
 import sys
+from typing import Any
 
 from flask import Flask
 from gunicorn.app.base import BaseApplication as gunicorn_base
@@ -68,5 +69,5 @@ class StandaloneGunicornApplication(gunicorn_base):
             if key in self.cfg.settings and value is not None:
                 self.cfg.set(key.lower(), value)
 
-    def load(self) -> Flask:
+    def load(self) -> Any:
         return self.application

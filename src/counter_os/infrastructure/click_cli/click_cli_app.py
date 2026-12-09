@@ -104,7 +104,9 @@ class ClickCliApp:
     def _get_count(self) -> None:
         op_result: OperationResult = self.app_container.counter_controller.handle_get()
 
-        if isinstance(op_result, OperationSuccess):
+        if isinstance(op_result, OperationSuccess) and isinstance(
+            op_result.success_vm, CounterViewModel
+        ):
             counter_vm: CounterViewModel = op_result.success_vm
             self._display_counter_view_model(counter_vm)
         elif isinstance(op_result, OperationError):
@@ -118,7 +120,9 @@ class ClickCliApp:
             self.app_container.counter_controller.handle_increment()
         )
 
-        if isinstance(op_result, OperationSuccess):
+        if isinstance(op_result, OperationSuccess) and isinstance(
+            op_result.success_vm, CounterViewModel
+        ):
             counter_vm: CounterViewModel = op_result.success_vm
             self._display_counter_view_model(counter_vm)
         elif isinstance(op_result, OperationError):
@@ -133,7 +137,9 @@ class ClickCliApp:
             self.app_container.counter_controller.handle_decrement()
         )
 
-        if isinstance(op_result, OperationSuccess):
+        if isinstance(op_result, OperationSuccess) and isinstance(
+            op_result.success_vm, CounterViewModel
+        ):
             counter_vm: CounterViewModel = op_result.success_vm
             self._display_counter_view_model(counter_vm)
         elif isinstance(op_result, OperationError):
@@ -148,7 +154,9 @@ class ClickCliApp:
             set_value
         )
 
-        if isinstance(op_result, OperationSuccess):
+        if isinstance(op_result, OperationSuccess) and isinstance(
+            op_result.success_vm, CounterViewModel
+        ):
             counter_vm: CounterViewModel = op_result.success_vm
             self._display_counter_view_model(counter_vm)
         elif isinstance(op_result, OperationError):
