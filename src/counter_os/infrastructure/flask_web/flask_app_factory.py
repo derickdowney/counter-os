@@ -1,4 +1,5 @@
 from flask import Flask
+from opentelemetry.instrumentation.flask import FlaskInstrumentor
 
 from counter_os.bootstrap.application_configuration import ApplicationConfiguration
 from counter_os.bootstrap.application_container import ApplicationContainer
@@ -30,5 +31,8 @@ def create_flask_app(
     from . import flask_routes
 
     flask_app.register_blueprint(flask_routes.bp)
+
+    # One server span per HTTP request; no-op exporter when telemetry is off.
+    FlaskInstrumentor.instrument_app(flask_app, excluded_urls="health")
 
     return flask_app

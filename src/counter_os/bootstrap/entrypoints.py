@@ -7,6 +7,7 @@ from counter_os.bootstrap.application_container_factory import (
 )
 from counter_os.infrastructure.click_cli.click_cli_app import ClickCliApp
 from counter_os.infrastructure.flask_web.flask_web_app import FlaskWebApp
+from counter_os.infrastructure.telemetry.telemetry import configure_telemetry
 from counter_os.interfaces.presenters.click_counter_presenter import (
     ClickCounterPresenter,
 )
@@ -26,6 +27,7 @@ def main():
             counter_repository_type_override=args.r,
             frontend_override=args.f,
         )
+        configure_telemetry(app_config)
         app_container = create_application_container(app_config)
 
         if isinstance(app_container.counter_presenter, ClickCounterPresenter):

@@ -1,4 +1,5 @@
 import click
+from opentelemetry import trace
 
 from counter_os.bootstrap.application_container import ApplicationContainer
 from counter_os.interfaces.operation_result import (
@@ -8,6 +9,8 @@ from counter_os.interfaces.operation_result import (
 )
 from counter_os.interfaces.view_models.counter_view_model import CounterViewModel
 from counter_os.interfaces.view_models.error_view_model import ErrorViewModel
+
+tracer = trace.get_tracer("counter_os.click_cli")
 
 
 class ClickCliApp:
@@ -57,6 +60,12 @@ class ClickCliApp:
     def _prompt_user_interaction(self) -> bool:
         user_input = click.prompt("", type=str, show_default=False).strip().lower()
 
+        # Root span per command, started after the prompt so think-time is excluded.
+        with tracer.start_as_current_span("cli.command") as span:
+            span.set_attribute("app.cli.command", _command_name(user_input))
+            return self._handle_user_input(user_input)
+
+    def _handle_user_input(self, user_input: str) -> bool:
         if user_input == "q":
             return False
 
@@ -205,3 +214,19 @@ class ClickCliApp:
     #         self._display_counter_view_model(counter_vm)
     #     else:
     #         self._display_unknown_error()
+
+
+def _command_name(user_input: str) -> str:
+    """Low-cardinality command label for telemetry."""
+    match user_input:
+        case "+":
+            return "increment"
+        case "-":
+            return "decrement"
+        case "q":
+            return "quit"
+    try:
+        int(user_input)
+        return "set"
+    except ValueError:
+        return "invalid"
