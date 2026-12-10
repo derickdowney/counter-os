@@ -15,6 +15,8 @@ badd +1 tests/test_hello.py
 badd +1 pyproject.toml
 badd +1 term://~/projects/counter-os//97726:/bin/bash
 badd +1 ~/projects/clean-python/tests/notes.md
+badd +0 ./
+badd +0 term://~/projects/counter-os//92587:/bin/bash
 argglobal
 %argdel
 $argadd ./
@@ -43,13 +45,13 @@ set winminheight=0
 set winheight=1
 set winminwidth=0
 set winwidth=1
-exe '1resize ' . ((&lines * 23 + 24) / 49)
+exe '1resize ' . ((&lines * 24 + 25) / 51)
 exe 'vert 1resize ' . ((&columns * 90 + 90) / 181)
-exe '2resize ' . ((&lines * 23 + 24) / 49)
+exe '2resize ' . ((&lines * 24 + 25) / 51)
 exe 'vert 2resize ' . ((&columns * 90 + 90) / 181)
-exe '3resize ' . ((&lines * 23 + 24) / 49)
+exe '3resize ' . ((&lines * 24 + 25) / 51)
 exe 'vert 3resize ' . ((&columns * 90 + 90) / 181)
-exe '4resize ' . ((&lines * 23 + 24) / 49)
+exe '4resize ' . ((&lines * 24 + 25) / 51)
 exe 'vert 4resize ' . ((&columns * 90 + 90) / 181)
 argglobal
 balt src/counter_os/hello.py
@@ -61,7 +63,7 @@ setlocal foldlevel=99
 setlocal foldminlines=1
 setlocal foldnestmax=20
 setlocal foldenable
-let s:l = 1 - ((0 * winheight(0) + 11) / 22)
+let s:l = 1 - ((0 * winheight(0) + 11) / 23)
 if s:l < 1 | let s:l = 1 | endif
 keepjumps exe s:l
 normal! zt
@@ -82,12 +84,12 @@ setlocal foldlevel=99
 setlocal foldminlines=1
 setlocal foldnestmax=20
 setlocal foldenable
-let s:l = 3 - ((2 * winheight(0) + 11) / 22)
+let s:l = 5 - ((4 * winheight(0) + 11) / 23)
 if s:l < 1 | let s:l = 1 | endif
 keepjumps exe s:l
 normal! zt
-keepjumps 3
-normal! 0
+keepjumps 5
+normal! 034|
 wincmd w
 argglobal
 if bufexists(fnamemodify("src/counter_os/hello.py", ":p")) | buffer src/counter_os/hello.py | else | edit src/counter_os/hello.py | endif
@@ -103,7 +105,7 @@ setlocal foldlevel=99
 setlocal foldminlines=1
 setlocal foldnestmax=20
 setlocal foldenable
-let s:l = 1 - ((0 * winheight(0) + 11) / 22)
+let s:l = 1 - ((0 * winheight(0) + 11) / 23)
 if s:l < 1 | let s:l = 1 | endif
 keepjumps exe s:l
 normal! zt
@@ -111,11 +113,11 @@ keepjumps 1
 normal! 0
 wincmd w
 argglobal
-if bufexists(fnamemodify("~/projects/clean-python/tests/notes.md", ":p")) | buffer ~/projects/clean-python/tests/notes.md | else | edit ~/projects/clean-python/tests/notes.md | endif
+if bufexists(fnamemodify("term://~/projects/counter-os//92587:/bin/bash", ":p")) | buffer term://~/projects/counter-os//92587:/bin/bash | else | edit term://~/projects/counter-os//92587:/bin/bash | endif
 if &buftype ==# 'terminal'
-  silent file ~/projects/clean-python/tests/notes.md
+  silent file term://~/projects/counter-os//92587:/bin/bash
 endif
-balt pyproject.toml
+balt ~/projects/clean-python/tests/notes.md
 setlocal foldmethod=expr
 setlocal foldexpr=v:lua.vim.treesitter.foldexpr()
 setlocal foldmarker={{{,}}}
@@ -124,20 +126,20 @@ setlocal foldlevel=99
 setlocal foldminlines=1
 setlocal foldnestmax=20
 setlocal foldenable
-let s:l = 1 - ((0 * winheight(0) + 11) / 22)
+let s:l = 5 - ((4 * winheight(0) + 11) / 23)
 if s:l < 1 | let s:l = 1 | endif
 keepjumps exe s:l
 normal! zt
-keepjumps 1
-normal! 0
+keepjumps 5
+normal! 034|
 wincmd w
-exe '1resize ' . ((&lines * 23 + 24) / 49)
+exe '1resize ' . ((&lines * 24 + 25) / 51)
 exe 'vert 1resize ' . ((&columns * 90 + 90) / 181)
-exe '2resize ' . ((&lines * 23 + 24) / 49)
+exe '2resize ' . ((&lines * 24 + 25) / 51)
 exe 'vert 2resize ' . ((&columns * 90 + 90) / 181)
-exe '3resize ' . ((&lines * 23 + 24) / 49)
+exe '3resize ' . ((&lines * 24 + 25) / 51)
 exe 'vert 3resize ' . ((&columns * 90 + 90) / 181)
-exe '4resize ' . ((&lines * 23 + 24) / 49)
+exe '4resize ' . ((&lines * 24 + 25) / 51)
 exe 'vert 4resize ' . ((&columns * 90 + 90) / 181)
 tabnext 1
 if exists('s:wipebuf') && len(win_findbuf(s:wipebuf)) == 0 && getbufvar(s:wipebuf, '&buftype') isnot# 'terminal'
