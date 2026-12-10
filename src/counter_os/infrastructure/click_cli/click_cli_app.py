@@ -1,7 +1,8 @@
 import click
 from opentelemetry import trace
 
-from counter_os.bootstrap.application_container import ApplicationContainer
+from counter_os.domain.repositories.counter_repository import CounterRepository
+from counter_os.interfaces.controllers.counter_controller import CounterController
 from counter_os.interfaces.operation_result import (
     OperationError,
     OperationResult,
@@ -14,8 +15,13 @@ tracer = trace.get_tracer("counter_os.click_cli")
 
 
 class ClickCliApp:
-    def __init__(self, app_container: ApplicationContainer):
-        self.app_container = app_container
+    def __init__(
+        self,
+        counter_controller: CounterController,
+        counter_repository: CounterRepository,
+    ):
+        self.counter_controller = counter_controller
+        self.counter_repository = counter_repository
 
     """
 
@@ -43,11 +49,11 @@ class ClickCliApp:
     def _display_counter_repository_info(self) -> None:
         click.echo(
             "Counter repository type: "
-            + self.app_container.counter_repository.repository_type()
+            + self.counter_repository.repository_type()
         )
         click.echo(
             "Counter repository location: "
-            + self.app_container.counter_repository.repository_location()
+            + self.counter_repository.repository_location()
             + "\n"
         )
 
@@ -111,7 +117,7 @@ class ClickCliApp:
     """
 
     def _get_count(self) -> None:
-        op_result: OperationResult = self.app_container.counter_controller.handle_get()
+        op_result: OperationResult = self.counter_controller.handle_get()
 
         if isinstance(op_result, OperationSuccess) and isinstance(
             op_result.success_vm, CounterViewModel
@@ -125,9 +131,7 @@ class ClickCliApp:
             self._display_unknown_result_type_error()
 
     def _increment_count(self) -> None:
-        op_result: OperationResult = (
-            self.app_container.counter_controller.handle_increment()
-        )
+        op_result: OperationResult = self.counter_controller.handle_increment()
 
         if isinstance(op_result, OperationSuccess) and isinstance(
             op_result.success_vm, CounterViewModel
@@ -142,9 +146,7 @@ class ClickCliApp:
             self._display_unknown_result_type_error()
 
     def _decrement_count(self) -> None:
-        op_result: OperationResult = (
-            self.app_container.counter_controller.handle_decrement()
-        )
+        op_result: OperationResult = self.counter_controller.handle_decrement()
 
         if isinstance(op_result, OperationSuccess) and isinstance(
             op_result.success_vm, CounterViewModel
@@ -159,7 +161,7 @@ class ClickCliApp:
             self._display_unknown_result_type_error()
 
     def _set_count(self, set_value: int) -> None:
-        op_result: OperationResult = self.app_container.counter_controller.handle_set(
+        op_result: OperationResult = self.counter_controller.handle_set(
             set_value
         )
 
@@ -185,7 +187,7 @@ class ClickCliApp:
 
     # def _get_count(self) -> None:
     #     click.clear()
-    #     result: OperationResult = self.app_container.counter_controller.handle_get()
+    #     result: OperationResult = self.counter_controller.handle_get()
     #     if isinstance(result, OperationSuccess):
     #         counter_vm: CounterViewModel = result.success_vm
     #         click.echo(f"Current count is: {counter_vm.current_count}")
@@ -196,7 +198,7 @@ class ClickCliApp:
 
     # def _increment_count(self) -> None:
     #     result: OperationResult = (
-    #         self.app_container.counter_controller.handle_increment()
+    #         self.counter_controller.handle_increment()
     #     )
     #     if isinstance(result, OperationSuccess):
     #         self._display_current_count()
@@ -207,7 +209,7 @@ class ClickCliApp:
     #
     # def _decrement_count(self) -> None:
     #     result: OperationResult = (
-    #         self.app_container.counter_controller.handle_decrement()
+    #         self.counter_controller.handle_decrement()
     #     )
     #     if isinstance(result, OperationSuccess):
     #         counter_vm: CounterViewModel = result.success_vm

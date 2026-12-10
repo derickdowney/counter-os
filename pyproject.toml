@@ -54,3 +54,30 @@ project-includes = [
     "**/*.py*",
     "**/*.ipynb",
 ]
+
+[dependency-groups]
+dev = [
+    "import-linter>=2.17",
+]
+
+# Architecture fitness functions: run with `uv run lint-imports`
+[tool.importlinter]
+root_package = "counter_os"
+include_external_packages = true   # required for the forbidden-modules contract
+
+[[tool.importlinter.contracts]]
+name = "Clean Architecture layers"
+type = "layers"
+layers = [
+    "counter_os.bootstrap",
+    "counter_os.infrastructure",
+    "counter_os.interfaces",
+    "counter_os.application",
+    "counter_os.domain",
+]
+
+[[tool.importlinter.contracts]]
+name = "Domain and application stay framework-free"
+type = "forbidden"
+source_modules = ["counter_os.domain", "counter_os.application"]
+forbidden_modules = ["flask", "sqlalchemy", "click", "opentelemetry", "psycopg"]

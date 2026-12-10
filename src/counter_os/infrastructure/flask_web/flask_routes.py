@@ -8,7 +8,7 @@ from flask import (
     url_for,
 )
 
-from counter_os.bootstrap.application_container import ApplicationContainer
+from counter_os.interfaces.controllers.counter_controller import CounterController
 from counter_os.interfaces.operation_result import (
     OperationError,
     OperationResult,
@@ -27,8 +27,8 @@ def health_check():
 
 @bp.get("/")
 def display_home_page():
-    app: ApplicationContainer = current_app.config["APP_CONTAINER"]
-    op_result: OperationResult = app.counter_controller.handle_get()
+    controller: CounterController = current_app.config["COUNTER_CONTROLLER"]
+    op_result: OperationResult = controller.handle_get()
 
     if isinstance(op_result, OperationSuccess) and isinstance(
         op_result.success_vm, CounterViewModel
@@ -48,8 +48,8 @@ def display_home_page():
 
 @bp.post("/increment")
 def increment():
-    app: ApplicationContainer = current_app.config["APP_CONTAINER"]
-    op_result: OperationResult = app.counter_controller.handle_increment()
+    controller: CounterController = current_app.config["COUNTER_CONTROLLER"]
+    op_result: OperationResult = controller.handle_increment()
 
     if isinstance(op_result, OperationSuccess):
         return redirect(url_for("counter.display_home_page"))
@@ -65,8 +65,8 @@ def increment():
 
 @bp.post("/decrement")
 def decrement():
-    app: ApplicationContainer = current_app.config["APP_CONTAINER"]
-    op_result: OperationResult = app.counter_controller.handle_decrement()
+    controller: CounterController = current_app.config["COUNTER_CONTROLLER"]
+    op_result: OperationResult = controller.handle_decrement()
 
     if isinstance(op_result, OperationSuccess):
         return redirect(url_for("counter.display_home_page"))
@@ -82,7 +82,7 @@ def decrement():
 
 @bp.post("/set")
 def set():
-    app: ApplicationContainer = current_app.config["APP_CONTAINER"]
+    controller: CounterController = current_app.config["COUNTER_CONTROLLER"]
 
     try:
         count = int(float(request.form["set-count"]))
@@ -90,7 +90,7 @@ def set():
         flash("Please enter a whole number between 0 and 100", "error")
         return redirect(url_for("counter.display_home_page"))
 
-    op_result: OperationResult = app.counter_controller.handle_set(count)
+    op_result: OperationResult = controller.handle_set(count)
 
     if isinstance(op_result, OperationSuccess):
         return redirect(url_for("counter.display_home_page"))

@@ -3,7 +3,9 @@ from dataclasses import dataclass
 
 from dotenv import load_dotenv
 
-from counter_os.bootstrap.application_environment_type import ApplicationEnvironmentType
+from counter_os.infrastructure.application_environment_type import (
+    ApplicationEnvironmentType,
+)
 from counter_os.infrastructure.frontend_type import FrontendType
 from counter_os.infrastructure.persistence.counter_repository_type import (
     CounterRepositoryType,

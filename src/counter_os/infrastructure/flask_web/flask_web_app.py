@@ -4,37 +4,37 @@ from typing import Any
 from flask import Flask
 from gunicorn.app.base import BaseApplication as gunicorn_base
 
-from counter_os.bootstrap.application_configuration import ApplicationConfiguration
-from counter_os.bootstrap.application_container import ApplicationContainer
-from counter_os.bootstrap.application_environment_type import ApplicationEnvironmentType
+from counter_os.infrastructure.application_environment_type import (
+    ApplicationEnvironmentType,
+)
 from counter_os.infrastructure.flask_web.flask_app_factory import create_flask_app
+from counter_os.infrastructure.flask_web.flask_settings import FlaskSettings
+from counter_os.interfaces.controllers.counter_controller import CounterController
 
 
 class FlaskWebApp:
-    app_config: ApplicationConfiguration
+    settings: FlaskSettings
     flask_app: Flask
 
-    def __init__(
-        self, app_config: ApplicationConfiguration, app_container: ApplicationContainer
-    ):
-        self.app_config = app_config
-        self.flask_app = create_flask_app(app_config, app_container)
+    def __init__(self, settings: FlaskSettings, counter_controller: CounterController):
+        self.settings = settings
+        self.flask_app = create_flask_app(settings, counter_controller)
 
     def run(self) -> int:
-        match self.app_config.app_env:
+        match self.settings.app_env:
             case ApplicationEnvironmentType.DEVELOPMENT:
                 self.flask_app.run(
                     host="127.0.0.1",
-                    port=self.app_config.flask_port,
+                    port=self.settings.port,
                     debug=True,
                 )
                 return 0
             case ApplicationEnvironmentType.PRODUCTION:
-                gunicorn_run(self.app_config, self.flask_app)
+                gunicorn_run(self.settings, self.flask_app)
                 return 0
             case _:
                 print(
-                    f'"{self.app_config.app_env}" is not a valid APP_ENV',
+                    f'"{self.settings.app_env}" is not a valid APP_ENV',
                     file=sys.stderr,
                 )
                 print(
@@ -43,15 +43,15 @@ class FlaskWebApp:
                 )
                 self.flask_app.run(
                     host="127.0.0.1",
-                    port=self.app_config.flask_port,
+                    port=self.settings.port,
                     debug=True,
                 )
                 return 0
 
 
-def gunicorn_run(app_config: ApplicationConfiguration, flask_app: Flask):
+def gunicorn_run(settings: FlaskSettings, flask_app: Flask):
     options: dict[str, object] = {
-        "bind": f"0.0.0.0:{app_config.flask_port}",
+        "bind": f"0.0.0.0:{settings.port}",
         "workers": 1,
     }
     StandaloneGunicornApplication(flask_app, options).run()

@@ -1,23 +1,23 @@
 from flask import Flask
 from opentelemetry.instrumentation.flask import FlaskInstrumentor
 
-from counter_os.bootstrap.application_configuration import ApplicationConfiguration
-from counter_os.bootstrap.application_container import ApplicationContainer
+from counter_os.infrastructure.flask_web.flask_settings import FlaskSettings
 from counter_os.infrastructure.persistence.counter_repository_type import (
     CounterRepositoryType,
 )
+from counter_os.interfaces.controllers.counter_controller import CounterController
 
 
 def create_flask_app(
-    app_config: ApplicationConfiguration, app_container: ApplicationContainer
+    settings: FlaskSettings, counter_controller: CounterController
 ) -> Flask:
     flask_app = Flask(__name__, template_folder="templates")
 
-    flask_app.config["APP_CONTAINER"] = app_container
-    flask_app.config["SECRET_KEY"] = app_config.flask_secret_key
+    flask_app.config["COUNTER_CONTROLLER"] = counter_controller
+    flask_app.config["SECRET_KEY"] = settings.secret_key
 
     counter_repository_type: str
-    match app_config.counter_repository_type:
+    match settings.counter_repository_type:
         case CounterRepositoryType.MEMORY:
             counter_repository_type = "In Memory (RAM)"
         case CounterRepositoryType.SQLITE_LOCAL:
@@ -25,7 +25,7 @@ def create_flask_app(
         case CounterRepositoryType.POSTGRES_LOCAL:
             counter_repository_type = "PostgreSQL"
         case _:
-            counter_repository_type = app_config.counter_repository_type
+            counter_repository_type = settings.counter_repository_type
     flask_app.config["COUNTER_REPOSITORY_TYPE"] = counter_repository_type
 
     from . import flask_routes

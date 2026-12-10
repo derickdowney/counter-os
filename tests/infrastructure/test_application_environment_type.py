@@ -1,6 +1,8 @@
 from enum import StrEnum
 
-from counter_os.bootstrap.application_environment_type import ApplicationEnvironmentType
+from counter_os.infrastructure.application_environment_type import (
+    ApplicationEnvironmentType,
+)
 
 
 def test_ApplicationEnvironment_is_StrEnum():

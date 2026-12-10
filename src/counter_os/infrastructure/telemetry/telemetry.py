@@ -1,5 +1,6 @@
 import atexit
 import os
+from dataclasses import dataclass
 
 from opentelemetry import trace
 from opentelemetry.exporter.otlp.proto.http.trace_exporter import OTLPSpanExporter
@@ -8,18 +9,25 @@ from opentelemetry.sdk.resources import Resource
 from opentelemetry.sdk.trace import TracerProvider
 from opentelemetry.sdk.trace.export import BatchSpanProcessor
 
-from counter_os.bootstrap.application_configuration import ApplicationConfiguration
-
 SERVICE_NAME = "counter-os"
 DEFAULT_HONEYCOMB_ENDPOINT = "https://api.honeycomb.io"
 
 
-def configure_telemetry(app_config: ApplicationConfiguration) -> bool:
+@dataclass(frozen=True)
+class TelemetrySettings:
+    """Deployment details recorded on every span, built by the composition root."""
+
+    app_env: str
+    frontend_type: str
+    counter_repository_type: str
+
+
+def configure_telemetry(settings: TelemetrySettings) -> bool:
     """Set up OpenTelemetry tracing to Honeycomb.
 
-    Must run after .env is loaded (ApplicationConfiguration.from_environment)
-    and before any SQLAlchemy engine is created. No-op when HONEYCOMB_API_KEY
-    is unset, so tests and unconfigured environments send nothing.
+    Must run after .env is loaded and before any SQLAlchemy engine is
+    created. No-op when HONEYCOMB_API_KEY is unset, so tests and
+    unconfigured environments send nothing.
     """
     api_key = os.getenv("HONEYCOMB_API_KEY", "")
     if api_key == "":
@@ -30,9 +38,9 @@ def configure_telemetry(app_config: ApplicationConfiguration) -> bool:
     resource = Resource.create(
         {
             "service.name": os.getenv("OTEL_SERVICE_NAME", SERVICE_NAME),
-            "deployment.environment.name": app_config.app_env,
-            "app.frontend_type": app_config.frontend_type,
-            "app.counter_repository_type": app_config.counter_repository_type,
+            "deployment.environment.name": settings.app_env,
+            "app.frontend_type": settings.frontend_type,
+            "app.counter_repository_type": settings.counter_repository_type,
         }
     )
     provider = TracerProvider(resource=resource)

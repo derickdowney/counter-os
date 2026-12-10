@@ -5,9 +5,9 @@ from flask.testing import FlaskClient
 from werkzeug.test import TestResponse
 
 import counter_os.infrastructure.flask_web.flask_routes
-from counter_os.bootstrap.application_container import ApplicationContainer
 from counter_os.infrastructure.flask_web.flask_app_factory import create_flask_app
 from counter_os.infrastructure.flask_web.flask_routes import bp
+from counter_os.interfaces.controllers.counter_controller import CounterController
 from counter_os.interfaces.operation_result import OperationSuccess
 from counter_os.interfaces.view_models.counter_view_model import CounterViewModel
 
@@ -32,11 +32,11 @@ def test_route_index_success(monkeypatch):
     # Arrange
     mock_counter_vm = CounterViewModel(37)
     mock_op_success = OperationSuccess(mock_counter_vm)
-    mock_app_container: ApplicationContainer = Mock()
-    mock_app_container.counter_controller.handle_get.return_value = mock_op_success
-    mock_app_config = Mock()
-    mock_app_config.counter_repository_type = "some repo type"
-    flask_app: Flask = create_flask_app(mock_app_config, mock_app_container)
+    mock_controller: CounterController = Mock()
+    mock_controller.handle_get.return_value = mock_op_success
+    mock_settings = Mock()
+    mock_settings.counter_repository_type = "some repo type"
+    flask_app: Flask = create_flask_app(mock_settings, mock_controller)
     client: FlaskClient = flask_app.test_client()
     mock_render_template = Mock(return_value="fake html")
     monkeypatch.setattr(

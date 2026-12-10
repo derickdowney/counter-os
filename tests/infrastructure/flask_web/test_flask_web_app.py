@@ -3,8 +3,10 @@ from unittest.mock import Mock
 import pytest
 from flask import Flask
 
-from counter_os.bootstrap.application_configuration import ApplicationConfiguration
-from counter_os.bootstrap.application_environment_type import ApplicationEnvironmentType
+from counter_os.infrastructure.application_environment_type import (
+    ApplicationEnvironmentType,
+)
+from counter_os.infrastructure.flask_web.flask_settings import FlaskSettings
 from counter_os.infrastructure.flask_web.flask_web_app import (
     FlaskWebApp,
     StandaloneGunicornApplication,
@@ -17,26 +19,26 @@ def test_FlaskWebApp_cannot_init_without_args():
         FlaskWebApp()
 
 
-def test_FlaskWebApp_init_requires_config_and_container():
+def test_FlaskWebApp_init_requires_settings_and_controller():
     # Arrange
-    mock_app_config = Mock()
-    mock_app_container = Mock()
+    mock_settings = Mock()
+    mock_controller = Mock()
 
     # Act
-    flask_web_app = FlaskWebApp(mock_app_config, mock_app_container)
+    flask_web_app = FlaskWebApp(mock_settings, mock_controller)
 
     # Assert
-    assert flask_web_app.app_config == mock_app_config
-    assert flask_web_app.flask_app.config["APP_CONTAINER"] == mock_app_container
+    assert flask_web_app.settings == mock_settings
+    assert flask_web_app.flask_app.config["COUNTER_CONTROLLER"] == mock_controller
 
 
 def test_FlaskWebApp_init_creates_flask_app():
     # Arrange
-    mock_app_config = Mock()
-    mock_app_container = Mock()
+    mock_settings = Mock()
+    mock_controller = Mock()
 
     # Act
-    flask_web_app = FlaskWebApp(mock_app_config, mock_app_container)
+    flask_web_app = FlaskWebApp(mock_settings, mock_controller)
 
     # Assert
     assert isinstance(flask_web_app.flask_app, Flask)
@@ -44,16 +46,16 @@ def test_FlaskWebApp_init_creates_flask_app():
 
 def test_FlaskWebApp_run_when_app_env_invalid(monkeypatch, capsys):
     # Arrange
-    mock_app_config = Mock()
-    mock_app_config.app_env = "test"
-    mock_app_config.flask_port = 43210
-    mock_app_container = Mock()
+    mock_settings = Mock()
+    mock_settings.app_env = "test"
+    mock_settings.port = 43210
+    mock_controller = Mock()
     mock_flask_app = Mock()
     monkeypatch.setattr(
         "counter_os.infrastructure.flask_web.flask_web_app.create_flask_app",
         lambda *args, **kwargs: mock_flask_app,
     )
-    flask_web_app = FlaskWebApp(mock_app_config, mock_app_container)
+    flask_web_app = FlaskWebApp(mock_settings, mock_controller)
 
     # Act
     exitcode: int = flask_web_app.run()
@@ -71,16 +73,16 @@ def test_FlaskWebApp_run_when_app_env_invalid(monkeypatch, capsys):
 
 def test_FlaskWebApp_run_when_app_env_development(monkeypatch):
     # Arrange
-    mock_app_config = Mock()
-    mock_app_config.app_env = ApplicationEnvironmentType.DEVELOPMENT
-    mock_app_config.flask_port = 4321
-    mock_app_container = Mock()
+    mock_settings = Mock()
+    mock_settings.app_env = ApplicationEnvironmentType.DEVELOPMENT
+    mock_settings.port = 4321
+    mock_controller = Mock()
     mock_flask_app = Mock()
     monkeypatch.setattr(
         "counter_os.infrastructure.flask_web.flask_web_app.create_flask_app",
         lambda *args, **kwargs: mock_flask_app,
     )
-    flask_web_app = FlaskWebApp(mock_app_config, mock_app_container)
+    flask_web_app = FlaskWebApp(mock_settings, mock_controller)
 
     # Act
     exitcode: int = flask_web_app.run()
@@ -92,10 +94,10 @@ def test_FlaskWebApp_run_when_app_env_development(monkeypatch):
 
 def test_FlaskWebApp_run_when_app_env_production(monkeypatch):
     # Arrange
-    mock_app_config = Mock()
-    mock_app_config.app_env = ApplicationEnvironmentType.PRODUCTION
-    mock_app_container = Mock()
-    flask_web_app = FlaskWebApp(mock_app_config, mock_app_container)
+    mock_settings = Mock()
+    mock_settings.app_env = ApplicationEnvironmentType.PRODUCTION
+    mock_controller = Mock()
+    flask_web_app = FlaskWebApp(mock_settings, mock_controller)
     mock_gunicorn_run = Mock()
     monkeypatch.setattr(
         "counter_os.infrastructure.flask_web.flask_web_app.gunicorn_run",
@@ -106,14 +108,14 @@ def test_FlaskWebApp_run_when_app_env_production(monkeypatch):
     exitcode: int = flask_web_app.run()
 
     # Assert
-    mock_gunicorn_run.assert_called_once_with(mock_app_config, flask_web_app.flask_app)
+    mock_gunicorn_run.assert_called_once_with(mock_settings, flask_web_app.flask_app)
     assert exitcode == 0
 
 
 def test_gunicorn_run(monkeypatch):
     # Arrange
-    mock_app_config: ApplicationConfiguration = Mock()
-    mock_app_config.flask_port = 111
+    mock_settings: FlaskSettings = Mock()
+    mock_settings.port = 111
     mock_flask_app: Flask = Mock()
     mock_gunicorn_app_instance: StandaloneGunicornApplication = Mock()
     mock_standalone_gunicorn_app = Mock(return_value=mock_gunicorn_app_instance)
@@ -123,7 +125,7 @@ def test_gunicorn_run(monkeypatch):
     )
 
     # Act
-    gunicorn_run(mock_app_config, mock_flask_app)
+    gunicorn_run(mock_settings, mock_flask_app)
 
     # Assert
     mock_standalone_gunicorn_app.assert_called_once_with(
