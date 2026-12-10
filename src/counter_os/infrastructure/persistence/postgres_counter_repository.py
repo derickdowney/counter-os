@@ -19,9 +19,9 @@ class PostgresCounterRepository(CounterRepository):
 
     def _configure_sql_alchemy(self, location: str):
         sa_engine_config_url = "postgresql+psycopg://" + location
-        engine = sa.create_engine(sa_engine_config_url)
-        Base.metadata.create_all(engine)
-        self._session_factory = sa.orm.sessionmaker(bind=engine)
+        self._engine = sa.create_engine(sa_engine_config_url)
+        Base.metadata.create_all(self._engine)
+        self._session_factory = sa.orm.sessionmaker(bind=self._engine)
         with self._session_factory() as session:
             record = session.get(PostgresCounter, 1)
             if record is None:
@@ -53,6 +53,9 @@ class PostgresCounterRepository(CounterRepository):
 
     def repository_location(self) -> str:
         return self._repository_location
+
+    def close(self) -> None:
+        self._engine.dispose()
 
 
 class Base(sa.orm.DeclarativeBase):

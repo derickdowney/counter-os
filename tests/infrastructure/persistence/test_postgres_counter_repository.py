@@ -75,7 +75,9 @@ def dedicated_postgres_repo(
     pw = postgres_container.password
     dbname = postgres_container.dbname
 
-    yield PostgresCounterRepository(f"{user}:{pw}@{host}:{port}/{dbname}")
+    repo = PostgresCounterRepository(f"{user}:{pw}@{host}:{port}/{dbname}")
+    yield repo
+    repo.close()
 
 
 @pytest.mark.integration
@@ -99,10 +101,13 @@ def test_PostgresCounterRepository_init_ensures_database_has_row_1(
     postgres_container,
 ):
     engine = sa.create_engine(postgres_container.get_connection_url())
-    with sa.orm.Session(engine) as session:
-        record = session.get(PostgresCounter, 1)
-        assert isinstance(record, PostgresCounter)
-        assert record.count == 0
+    try:
+        with sa.orm.Session(engine) as session:
+            record = session.get(PostgresCounter, 1)
+            assert isinstance(record, PostgresCounter)
+            assert record.count == 0
+    finally:
+        engine.dispose()
 
 
 @pytest.mark.integration
@@ -125,11 +130,14 @@ def test_PostgresCounterRepository_get_returns_value_of_existing_row(
 
     # Assert
     assert counter.count.value == 42
-    with sa.orm.Session(engine) as session:
-        row_count = session.scalar(
-            sa.select(sa.func.count()).select_from(PostgresCounter)
-        )
-        assert row_count == 1
+    try:
+        with sa.orm.Session(engine) as session:
+            row_count = session.scalar(
+                sa.select(sa.func.count()).select_from(PostgresCounter)
+            )
+            assert row_count == 1
+    finally:
+        engine.dispose()
 
 
 @pytest.mark.integration
@@ -142,12 +150,15 @@ def test_PostgresCounterRepository_save_updates_database_file(
     # Assert
     engine = sa.create_engine(postgres_container.get_connection_url())
     Base.metadata.create_all(engine)
-    with sa.orm.Session(engine) as session:
-        record = session.get(PostgresCounter, 1)
-        assert isinstance(record, PostgresCounter)
-        assert record.count == 27
+    try:
+        with sa.orm.Session(engine) as session:
+            record = session.get(PostgresCounter, 1)
+            assert isinstance(record, PostgresCounter)
+            assert record.count == 27
 
-        row_count = session.scalar(
-            sa.select(sa.func.count()).select_from(PostgresCounter)
-        )
-        assert row_count == 1
+            row_count = session.scalar(
+                sa.select(sa.func.count()).select_from(PostgresCounter)
+            )
+            assert row_count == 1
+    finally:
+        engine.dispose()

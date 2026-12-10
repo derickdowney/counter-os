@@ -58,9 +58,12 @@ def test_create_repositories_sqlite_local_config(tmp_path, monkeypatch):
     repositories: tuple[CounterRepository] = create_repositories(config)
 
     # Assert
-    assert len(repositories) == 1
-    assert isinstance(repositories[0], SqliteCounterRepository)
-    assert expected_db.is_file()
+    try:
+        assert len(repositories) == 1
+        assert isinstance(repositories[0], SqliteCounterRepository)
+        assert expected_db.is_file()
+    finally:
+        repositories[0].close()
 
 
 def test_create_repositories_postgres_local_config(monkeypatch):

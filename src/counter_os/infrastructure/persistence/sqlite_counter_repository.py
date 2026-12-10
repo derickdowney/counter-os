@@ -17,9 +17,9 @@ class SqliteCounterRepository(CounterRepository):
         validate_relative_file_path_arg(relative_file_path)
         self._relative_file_path = relative_file_path
         sa_engine_config_url = "sqlite+pysqlite:///" + relative_file_path
-        engine = sa.create_engine(sa_engine_config_url)
-        Base.metadata.create_all(engine)
-        self._session_factory = sa.orm.sessionmaker(bind=engine)
+        self._engine = sa.create_engine(sa_engine_config_url)
+        Base.metadata.create_all(self._engine)
+        self._session_factory = sa.orm.sessionmaker(bind=self._engine)
         with self._session_factory() as session:
             record = session.get(SqliteCounter, 1)
             if record is None:
@@ -51,6 +51,9 @@ class SqliteCounterRepository(CounterRepository):
 
     def repository_location(self) -> str:
         return self._relative_file_path
+
+    def close(self) -> None:
+        self._engine.dispose()
 
 
 def validate_relative_file_path_arg(relative_file_path: str):

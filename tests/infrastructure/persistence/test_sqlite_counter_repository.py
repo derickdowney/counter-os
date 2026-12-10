@@ -1,3 +1,5 @@
+from collections.abc import Generator
+
 import pytest
 import sqlalchemy as sa
 import sqlalchemy.orm
@@ -13,9 +15,11 @@ from counter_os.infrastructure.persistence.sqlite_counter_repository import (
 
 
 @pytest.fixture
-def sqlite_counter_repo(tmp_path, monkeypatch) -> SqliteCounterRepository:
+def sqlite_counter_repo(tmp_path, monkeypatch) -> Generator[SqliteCounterRepository]:
     monkeypatch.chdir(tmp_path)
-    return SqliteCounterRepository("test.db3")
+    repo = SqliteCounterRepository("test.db3")
+    yield repo
+    repo.close()
 
 
 def test_SqliteCounterRepository_cannot_init_without_args():
@@ -82,8 +86,7 @@ def test_SqliteCounter_has_count_arg():
 def test_SqliteCounterRepository_inherits_from_CounterRepository(
     sqlite_counter_repo,
 ):
-    repo = sqlite_counter_repo
-    assert isinstance(repo, CounterRepository)
+    assert isinstance(sqlite_counter_repo, CounterRepository)
 
 
 def test_SqliteCounterRepository_creates_database_file(tmp_path, monkeypatch):
@@ -93,7 +96,8 @@ def test_SqliteCounterRepository_creates_database_file(tmp_path, monkeypatch):
     assert not expected_db_file.is_file()
 
     # Act
-    SqliteCounterRepository("test.db3")
+    repo = SqliteCounterRepository("test.db3")
+    repo.close()
 
     # Assert
     assert expected_db_file.is_file()
@@ -106,14 +110,18 @@ def test_SqliteCounterRepository_init_ensures_database_file_has_row_(
     monkeypatch.chdir(tmp_path)
 
     # Act
-    SqliteCounterRepository("test.db3")
+    repo = SqliteCounterRepository("test.db3")
+    repo.close()
 
     # Assert
     engine = sa.create_engine("sqlite+pysqlite:///test.db3")
-    with sa.orm.Session(engine) as session:
-        record = session.get(SqliteCounter, 1)
-        assert isinstance(record, SqliteCounter)
-        assert record.count == 0
+    try:
+        with sa.orm.Session(engine) as session:
+            record = session.get(SqliteCounter, 1)
+            assert isinstance(record, SqliteCounter)
+            assert record.count == 0
+    finally:
+        engine.dispose()
 
 
 def test_SqliteCounterRepository_get_returns_value_of_existing_row(
@@ -133,11 +141,15 @@ def test_SqliteCounterRepository_get_returns_value_of_existing_row(
 
     # Assert
     assert counter.count.value == 42
-    with sa.orm.Session(engine) as session:
-        row_count = session.scalar(
-            sa.select(sa.func.count()).select_from(SqliteCounter)
-        )
-        assert row_count == 1
+    try:
+        with sa.orm.Session(engine) as session:
+            row_count = session.scalar(
+                sa.select(sa.func.count()).select_from(SqliteCounter)
+            )
+            assert row_count == 1
+    finally:
+        sqlite_counter_repo.close()
+        engine.dispose()
 
 
 def test_SqliteCounterRepository_save_updates_database_file(tmp_path, monkeypatch):
@@ -151,19 +163,24 @@ def test_SqliteCounterRepository_save_updates_database_file(tmp_path, monkeypatc
     # Assert
     engine = sa.create_engine("sqlite+pysqlite:///test.db3")
     Base.metadata.create_all(engine)
-    with sa.orm.Session(engine) as session:
-        record = session.get(SqliteCounter, 1)
-        assert isinstance(record, SqliteCounter)
-        assert record.count == 27
+    try:
+        with sa.orm.Session(engine) as session:
+            record = session.get(SqliteCounter, 1)
+            assert isinstance(record, SqliteCounter)
+            assert record.count == 27
 
-        row_count = session.scalar(
-            sa.select(sa.func.count()).select_from(SqliteCounter)
-        )
-        assert row_count == 1
+            row_count = session.scalar(
+                sa.select(sa.func.count()).select_from(SqliteCounter)
+            )
+            assert row_count == 1
+    finally:
+        sqlite_counter_repo.close()
+        engine.dispose()
 
 
 def test_SqliteCounterRepository_returns_correct_repo_info(tmp_path, monkeypatch):
     monkeypatch.chdir(tmp_path)
     counter_repository = SqliteCounterRepository("some_location.db3")
+    counter_repository.close()
     assert counter_repository.repository_type() == "sqlite_local"
     assert counter_repository.repository_location() == "some_location.db3"
