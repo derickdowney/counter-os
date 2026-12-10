@@ -31,6 +31,7 @@ cleanstart = "uv_scripts:cleanstart"
 dev = "uv_scripts:dev"
 start = "uv_scripts:start"
 tests = "uv_scripts:tests"
+unittests = "uv_scripts:unittests"
 
 [build-system]
 requires = ["uv_build>=0.13.6,<0.14.0"]

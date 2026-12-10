@@ -1,5 +1,6 @@
 import os
 import subprocess
+from subprocess import CompletedProcess
 
 from counter_os.bootstrap.entrypoints import main
 
@@ -29,8 +30,23 @@ def dev():
     main()
 
 
-def tests():
-    subprocess.run(
+def unittests() -> int:
+    completed_process: CompletedProcess = subprocess.run(
+        [
+            "python",
+            "-m",
+            "pytest",
+            "--random-order",
+            "-m",
+            "not integration",
+        ],
+        check=True,
+    )
+    return completed_process.returncode
+
+
+def tests() -> int:
+    completed_process: CompletedProcess = subprocess.run(
         [
             "python",
             "-m",
@@ -44,6 +60,7 @@ def tests():
         ],
         check=True,
     )
+    return completed_process.returncode
 
 
 def start():
